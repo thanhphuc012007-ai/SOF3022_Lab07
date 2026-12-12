@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Thông tin Workshop</title>
+<style>body{font-family:Arial;background:#f5f6fa;margin:35px}.box{max-width:650px;margin:auto;background:white;padding:25px}
+label{display:block;margin-top:12px}input{width:98%;padding:9px;margin-top:5px}button,a{padding:9px 14px;margin-top:18px;display:inline-block}
+button{background:#1769aa;color:white;border:0}a{background:#ddd;text-decoration:none;color:#222}</style></head>
+<body><div class="box">
+<h2 th:text="${form.id == null ? 'THÊM WORKSHOP' : 'CẬP NHẬT WORKSHOP'}"></h2>
+<form th:action="@{/workshops/save}" th:object="${form}" method="post">
+<input type="hidden" th:field="*{id}">
+<label>Tiêu đề</label><input th:field="*{title}" required maxlength="150">
+<label>Chủ đề</label><input th:field="*{topic}" required maxlength="100">
+<label>Học phí</label><input type="number" min="0" step="1000" th:field="*{fee}" required>
+<label>Ngày tổ chức</label><input type="date" th:field="*{startDate}" required>
+<label>Số lượng chỗ</label><input type="number" min="1" th:field="*{capacity}" required>
+<label><input type="checkbox" th:field="*{active}" style="width:auto"> Đang mở đăng ký</label>
+<button type="submit">Lưu</button><a th:href="@{/workshops}">Quay lại</a>
+</form></div></body></html>

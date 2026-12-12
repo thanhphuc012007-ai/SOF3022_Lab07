@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Thông tin đăng ký</title>
+<style>body{font-family:Arial;background:#f5f6fa;margin:35px}.box{max-width:650px;margin:auto;background:white;padding:25px}
+label{display:block;margin-top:12px}input,select{width:98%;padding:9px;margin-top:5px}button,a{padding:9px 14px;margin-top:18px;display:inline-block}
+button{background:#1769aa;color:white;border:0}a{background:#ddd;text-decoration:none;color:#222}</style></head>
+<body><div class="box">
+<h2 th:text="${form.id == null ? 'THÊM ĐĂNG KÝ' : 'CẬP NHẬT ĐĂNG KÝ'}"></h2>
+<form th:action="@{/registrations/save}" th:object="${form}" method="post">
+<input type="hidden" th:field="*{id}">
+<label>Tên sinh viên</label><input th:field="*{studentName}" required maxlength="100">
+<label>Email</label><input type="email" th:field="*{email}" required maxlength="100">
+<label>Số điện thoại</label><input th:field="*{phone}" maxlength="20">
+<label>Ngày đăng ký</label><input type="date" th:field="*{registerDate}" required>
+<label>Workshop</label><select name="workshopId" required>
+<option value="">-- Chọn Workshop --</option>
+<option th:each="w : ${workshops}" th:value="${w.id}" th:text="${w.title}"
+ th:selected="${form.workshop != null and form.workshop.id == w.id}"></option>
+</select>
+<label><input type="checkbox" th:field="*{paid}" style="width:auto"> Đã thanh toán</label>
+<button type="submit">Lưu</button><a th:href="@{/registrations}">Quay lại</a>
+</form></div></body></html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 7 - Truy vấn nâng cao</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 24px; color: #222; }
+        .box { max-width: 1250px; margin: auto; background: #fff; padding: 24px; border-radius: 6px; }
+        h2 { margin-top: 0; color: #174f80; }
+        h3 { margin-top: 28px; color: #174f80; border-bottom: 1px solid #dbe5ef; padding-bottom: 6px; }
+        .nav a { margin-right: 16px; color: #1769aa; text-decoration: none; font-weight: 600; }
+        form { padding: 12px; background: #f7f9fc; margin: 10px 0; border: 1px solid #e3eaf1; }
+        input, select, button { padding: 8px; margin: 4px 4px 4px 0; }
+        button { background: #1769aa; color: #fff; border: 0; cursor: pointer; }
+        button:hover { background: #125786; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0 20px; }
+        th, td { border: 1px solid #d9dee3; padding: 9px; text-align: left; vertical-align: top; }
+        th { background: #eaf0f6; }
+        .note { color: #555; font-size: 13px; margin: 6px 0; }
+        .empty { color: #777; font-style: italic; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>LAB 7 - TRUY VẤN DỮ LIỆU NÂNG CAO VỚI JPA REPOSITORY</h2>
+    <p class="nav">
+        <a th:href="@{/workshops}">Quản lý Workshop</a>
+        <a th:href="@{/registrations}">Quản lý Registration</a>
+        <a th:href="@{/advanced/page}">Bài 4: Tìm kiếm + Phân trang</a>
+    </p>
+
+    <h3>Bài 1 - Tìm Workshop bằng DSL / Derived Query Method</h3>
+    <p class="note">Sử dụng các method đặt tên theo quy ước Spring Data JPA: findByTopicContainingIgnoreCase, findByActive, findByFeeBetween, findByTitleContainingIgnoreCase, findByStartDateAfter.</p>
+    <form method="get" th:action="@{/advanced/dsl}">
+        <input name="topic" placeholder="Chủ đề (topic)" th:value="${param.topic}">
+        <input name="keyword" placeholder="Từ khóa tiêu đề" th:value="${param.keyword}">
+        <input name="minFee" type="number" step="any" placeholder="Học phí từ" th:value="${param.minFee}">
+        <input name="maxFee" type="number" step="any" placeholder="Học phí đến" th:value="${param.maxFee}">
+        <select name="active">
+            <option value="">-- Tất cả trạng thái --</option>
+            <option value="true" th:selected="${param.active != null and param.active[0] == 'true'}">Active</option>
+            <option value="false" th:selected="${param.active != null and param.active[0] == 'false'}">Inactive</option>
+        </select>
+        <label>Ngày tổ chức sau:</label>
+        <input name="afterDate" type="date" th:value="${param.afterDate}">
+        <button type="submit">Tìm (DSL)</button>
+    </form>
+
+    <h3>Bài 2 - Tìm Workshop bằng @Query / JPQL (nhiều điều kiện tùy chọn)</h3>
+    <p class="note">JPQL dùng tên entity/field (Workshop, title, topic...) và tham số @Param. Điều kiện NULL cho phép bỏ trống.</p>
+    <form method="get" th:action="@{/advanced/jpql}">
+        <input name="keyword" placeholder="Từ khóa tiêu đề" th:value="${param.keyword}">
+        <input name="topic" placeholder="Chủ đề" th:value="${param.topic}">
+        <input name="minFee" type="number" step="any" placeholder="Học phí thấp nhất" th:value="${param.minFee}">
+        <input name="maxFee" type="number" step="any" placeholder="Học phí cao nhất" th:value="${param.maxFee}">
+        <select name="active">
+            <option value="">-- Tất cả trạng thái --</option>
+            <option value="true" th:selected="${param.active != null and param.active[0] == 'true'}">Active</option>
+            <option value="false" th:selected="${param.active != null and param.active[0] == 'false'}">Inactive</option>
+        </select>
+        <button type="submit">Tìm (JPQL)</button>
+    </form>
+
+    <h3>Kết quả Workshop (Bài 1 / Bài 2)</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Tiêu đề</th>
+            <th>Chủ đề</th>
+            <th>Học phí</th>
+            <th>Ngày tổ chức</th>
+            <th>Số chỗ</th>
+            <th>Trạng thái</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${workshopResults}">
+            <td th:text="${w.id}"></td>
+            <td th:text="${w.title}"></td>
+            <td th:text="${w.topic}"></td>
+            <td th:text="${w.fee}"></td>
+            <td th:text="${w.startDate}"></td>
+            <td th:text="${w.capacity}"></td>
+            <td th:text="${w.active} ? 'Active' : 'Inactive'"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(workshopResults)}">
+            <td colspan="7" class="empty">Chưa có kết quả. Hãy chọn điều kiện và bấm Tìm (DSL) hoặc Tìm (JPQL).</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Bài 3 - Tìm Registration theo trạng thái thanh toán và Workshop</h3>
+    <p class="note">Lọc theo email, tên sinh viên (chứa từ khóa), trạng thái thanh toán, workshop đã đăng ký, ngày đăng ký từ ngày chọn.</p>
+    <form method="get" th:action="@{/advanced/registrations}">
+        <input name="email" placeholder="Email sinh viên" th:value="${param.email}">
+        <input name="student" placeholder="Tên sinh viên" th:value="${param.student}">
+        <select name="paid">
+            <option value="">-- Tất cả thanh toán --</option>
+            <option value="true" th:selected="${param.paid != null and param.paid[0] == 'true'}">Đã thanh toán</option>
+            <option value="false" th:selected="${param.paid != null and param.paid[0] == 'false'}">Chưa thanh toán</option>
+        </select>
+        <select name="workshopId">
+            <option value="">-- Tất cả Workshop --</option>
+            <option th:each="w : ${workshops}"
+                    th:value="${w.id}"
+                    th:text="${w.title}"
+                    th:selected="${param.workshopId != null and param.workshopId[0] == '' + w.id}"></option>
+        </select>
+        <label>Đăng ký từ ngày:</label>
+        <input type="date" name="fromDate" th:value="${param.fromDate}">
+        <button type="submit">Tìm Registration</button>
+    </form>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Sinh viên</th>
+            <th>Email</th>
+            <th>Ngày đăng ký</th>
+            <th>Thanh toán</th>
+            <th>Workshop</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${registrationResults}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.studentName}"></td>
+            <td th:text="${r.email}"></td>
+            <td th:text="${r.registerDate}"></td>
+            <td th:text="${r.paid} ? 'Đã thanh toán' : 'Chưa thanh toán'"></td>
+            <td th:text="${r.workshop != null ? r.workshop.title : ''}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(registrationResults)}">
+            <td colspan="6" class="empty">Chưa có kết quả tìm kiếm.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Bài 4 - Kết hợp tìm kiếm, sắp xếp và phân trang</h3>
+    <p class="note">Mở trang riêng: <a th:href="@{/advanced/page}">/advanced/page</a> (4 workshop/trang, giữ từ khóa khi chuyển trang, hiển thị tổng kết quả/trang hiện tại).</p>
+
+    <h3>Bài 5 - Báo cáo tổng hợp số lượt đăng ký theo Workshop (Projection + GROUP BY)</h3>
+    <p class="note">Dùng JPQL với Projection interface, GROUP BY, COUNT, SUM(CASE WHEN...).</p>
+    <table>
+        <thead>
+        <tr>
+            <th>Mã</th>
+            <th>Tiêu đề</th>
+            <th>Chủ đề</th>
+            <th>Tổng đăng ký</th>
+            <th>Đã thanh toán</th>
+            <th>Chưa thanh toán</th>
+            <th>Doanh thu</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${reports}">
+            <td th:text="${r.workshopId}"></td>
+            <td th:text="${r.title}"></td>
+            <td th:text="${r.topic}"></td>
+            <td th:text="${r.totalRegistrations}"></td>
+            <td th:text="${r.paidRegistrations}"></td>
+            <td th:text="${r.unpaidRegistrations}"></td>
+            <td th:text="${r.totalRevenue}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(reports)}">
+            <td colspan="7" class="empty">Không có dữ liệu báo cáo.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Bài 6 - Native SQL: Workshop có nhiều lượt đăng ký nhất</h3>
+    <p class="note">Native SQL (SQL Server TOP 1) join Registrations, GROUP BY, ORDER BY COUNT DESC.</p>
+    <table>
+        <thead>
+        <tr><th>ID</th><th>Tiêu đề</th><th>Chủ đề</th><th>Học phí</th><th>Ngày tổ chức</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${topWorkshops}">
+            <td th:text="${w.id}"></td>
+            <td th:text="${w.title}"></td>
+            <td th:text="${w.topic}"></td>
+            <td th:text="${w.fee}"></td>
+            <td th:text="${w.startDate}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(topWorkshops)}">
+            <td colspan="5" class="empty">Không có dữ liệu.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Bài 6 - @NamedQuery: Workshop đang hoạt động</h3>
+    <p class="note">@NamedQuery khai báo trong entity Workshop, gọi qua repository (findActiveNamed).</p>
+    <table>
+        <thead>
+        <tr><th>ID</th><th>Tiêu đề</th><th>Chủ đề</th><th>Học phí</th><th>Trạng thái</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${activeWorkshops}">
+            <td th:text="${w.id}"></td>
+            <td th:text="${w.title}"></td>
+            <td th:text="${w.topic}"></td>
+            <td th:text="${w.fee}"></td>
+            <td th:text="${w.active} ? 'Active' : 'Inactive'"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(activeWorkshops)}">
+            <td colspan="5" class="empty">Không có workshop đang hoạt động.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

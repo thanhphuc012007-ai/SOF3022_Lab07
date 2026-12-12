@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 7 - Bài 4 Phân trang</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 30px; color: #222; }
+        .box { max-width: 1100px; margin: auto; background: #fff; padding: 25px; }
+        h2 { color: #174f80; margin-top: 0; }
+        a { color: #1769aa; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        td, th { border: 1px solid #d9dee3; padding: 10px; text-align: left; }
+        th { background: #edf2f7; }
+        input, select, button { padding: 8px; margin-right: 6px; }
+        button { background: #1769aa; color: #fff; border: 0; cursor: pointer; }
+        .pager a, .pager span { display: inline-block; margin: 4px; padding: 6px 10px; border: 1px solid #ccd6df; text-decoration: none; }
+        .pager .current { background: #1769aa; color: #fff; border-color: #1769aa; }
+        .pager .disabled { color: #999; background: #f3f3f3; }
+        .meta { margin: 10px 0; color: #444; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>Bài 4 - Kết hợp tìm kiếm, sắp xếp và phân trang</h2>
+    <p><a th:href="@{/advanced}">← Quay lại trang Lab 7</a></p>
+
+    <form method="get" th:action="@{/advanced/page}">
+        <input name="keyword" th:value="${keyword}" placeholder="Nhập tiêu đề workshop cần tìm">
+        <select name="sort">
+            <option value="startDate" th:selected="${sort == 'startDate'}">Ngày tổ chức</option>
+            <option value="fee" th:selected="${sort == 'fee'}">Học phí</option>
+            <option value="title" th:selected="${sort == 'title'}">Tiêu đề</option>
+        </select>
+        <select name="dir">
+            <option value="asc" th:selected="${dir == 'asc'}">Tăng dần</option>
+            <option value="desc" th:selected="${dir == 'desc'}">Giảm dần</option>
+        </select>
+        <button type="submit">Tìm kiếm</button>
+    </form>
+
+    <p class="meta">
+        Từ khóa: <b th:text="${keyword != null and !keyword.isBlank() ? keyword : '(tất cả)'}"></b>
+        | Tổng kết quả: <b th:text="${pageResult.totalElements}"></b>
+        | Trang hiện tại: <b th:text="${pageResult.totalPages == 0 ? 0 : pageResult.number + 1}"></b>
+        / <b th:text="${pageResult.totalPages}"></b>
+        | Mỗi trang: <b>4</b> workshop
+    </p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Tiêu đề</th>
+            <th>Chủ đề</th>
+            <th>Học phí</th>
+            <th>Ngày tổ chức</th>
+            <th>Số chỗ</th>
+            <th>Trạng thái</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${pageResult.content}">
+            <td th:text="${w.id}"></td>
+            <td th:text="${w.title}"></td>
+            <td th:text="${w.topic}"></td>
+            <td th:text="${w.fee}"></td>
+            <td th:text="${w.startDate}"></td>
+            <td th:text="${w.capacity}"></td>
+            <td th:text="${w.active} ? 'Active' : 'Inactive'"></td>
+        </tr>
+        <tr th:if="${pageResult.empty}">
+            <td colspan="7">Không có dữ liệu phù hợp.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="pager" th:if="${pageResult.totalPages > 0}">
+        <a th:href="@{/advanced/page(page=0,keyword=${keyword},sort=${sort},dir=${dir})}">Đầu</a>
+
+        <a th:if="${pageResult.hasPrevious()}"
+           th:href="@{/advanced/page(page=${pageResult.number - 1},keyword=${keyword},sort=${sort},dir=${dir})}">Trước</a>
+        <span class="disabled" th:unless="${pageResult.hasPrevious()}">Trước</span>
+
+        <span class="current" th:text="${pageResult.number + 1}"></span>
+
+        <a th:if="${pageResult.hasNext()}"
+           th:href="@{/advanced/page(page=${pageResult.number + 1},keyword=${keyword},sort=${sort},dir=${dir})}">Sau</a>
+        <span class="disabled" th:unless="${pageResult.hasNext()}">Sau</span>
+
+        <a th:href="@{/advanced/page(page=${pageResult.totalPages - 1},keyword=${keyword},sort=${sort},dir=${dir})}">Cuối</a>
+    </div>
+
+    <p class="meta">Ghi chú: khi chuyển trang, từ khóa tìm kiếm và lựa chọn sắp xếp được giữ lại qua query parameter.</p>
+</div>
+</body>
+</html>

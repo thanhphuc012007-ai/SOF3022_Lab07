@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Quản lý đăng ký</title>
+<style>body{font-family:Arial;background:#f5f6fa;margin:35px}.box{max-width:1200px;margin:auto;background:white;padding:25px}
+table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #ddd;padding:10px}
+th{background:#edf2f7}a,button{padding:8px 12px}a{background:#1769aa;color:white;text-decoration:none}
+button{background:#c62828;color:white;border:0;cursor:pointer}.msg{background:#e8f5e9;padding:10px}.err{background:#ffebee;padding:10px}</style></head>
+<body><div class="box">
+<h2>QUẢN LÝ ĐĂNG KÝ WORKSHOP</h2>
+<p><a th:href="@{/registrations/new}">+ Thêm đăng ký</a> <a th:href="@{/workshops}">Quản lý Workshop</a> <a th:href="@{/advanced}">Lab 07 - Truy vấn nâng cao</a></p>
+<p class="msg" th:if="${message}" th:text="${message}"></p><p class="err" th:if="${error}" th:text="${error}"></p>
+<table><thead><tr><th>ID</th><th>Sinh viên</th><th>Email</th><th>Điện thoại</th><th>Ngày đăng ký</th><th>Thanh toán</th><th>Workshop</th><th>Thao tác</th></tr></thead>
+<tbody>
+<tr th:each="r : ${registrations}">
+<td th:text="${r.id}"></td><td th:text="${r.studentName}"></td><td th:text="${r.email}"></td>
+<td th:text="${r.phone}"></td><td th:text="${r.registerDate}"></td>
+<td th:text="${r.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}"></td><td th:text="${r.workshop.title}"></td>
+<td><a th:href="@{/registrations/edit/{id}(id=${r.id})}">Sửa</a>
+<form th:action="@{/registrations/delete/{id}(id=${r.id})}" method="post" style="display:inline">
+<button onclick="return confirm('Xóa lượt đăng ký này?')">Xóa</button></form></td>
+</tr>
+<tr th:if="${#lists.isEmpty(registrations)}"><td colspan="8">Chưa có đăng ký.</td></tr>
+</tbody></table></div></body></html>

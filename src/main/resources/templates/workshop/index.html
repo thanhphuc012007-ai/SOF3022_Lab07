@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Workshop</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 35px; background: #f5f6fa; color: #222; }
+        .wrap { max-width: 1200px; margin: auto; background: #fff; padding: 25px; }
+        h2 { margin-top: 0; color: #174f80; }
+        a, button { padding: 8px 12px; text-decoration: none; border: 0; cursor: pointer; }
+        .primary { background: #1769aa; color: #fff; }
+        .danger { background: #c62828; color: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #edf2f7; }
+        select { padding: 8px; margin: 5px 0; }
+        .msg { padding: 10px; background: #e8f5e9; color: #176b2c; }
+        .err { padding: 10px; background: #ffebee; color: #b71c1c; }
+        .pager a { margin: 3px; background: #eee; color: #222; display: inline-block; }
+        .pager strong { padding: 8px; background: #1769aa; color: #fff; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h2>QUẢN LÝ WORKSHOP</h2>
+    <p>
+        <a class="primary" th:href="@{/workshops/new}">+ Thêm Workshop</a>
+        <a class="primary" th:href="@{/registrations}">Quản lý đăng ký</a>
+        <a class="primary" th:href="@{/advanced}">Lab 07 - Truy vấn nâng cao</a>
+    </p>
+    <p class="msg" th:if="${message}" th:text="${message}"></p>
+    <p class="err" th:if="${error}" th:text="${error}"></p>
+
+    <form method="get" th:action="@{/workshops}">
+        <label>Sắp xếp theo:</label>
+        <select name="sort">
+            <option value="title" th:selected="${sort == 'title'}">Tiêu đề</option>
+            <option value="topic" th:selected="${sort == 'topic'}">Chủ đề</option>
+            <option value="fee" th:selected="${sort == 'fee'}">Học phí</option>
+            <option value="startDate" th:selected="${sort == 'startDate'}">Ngày tổ chức</option>
+            <option value="capacity" th:selected="${sort == 'capacity'}">Số lượng chỗ</option>
+        </select>
+        <select name="dir">
+            <option value="asc" th:selected="${dir == 'asc'}">Tăng dần</option>
+            <option value="desc" th:selected="${dir == 'desc'}">Giảm dần</option>
+        </select>
+        <button class="primary" type="submit">Sắp xếp</button>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th><th>Tiêu đề</th><th>Chủ đề</th><th>Học phí</th>
+            <th>Ngày tổ chức</th><th>Số chỗ</th><th>Trạng thái</th><th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${workshops}">
+            <td th:text="${w.id}"></td>
+            <td th:text="${w.title}"></td>
+            <td th:text="${w.topic}"></td>
+            <td th:text="${#numbers.formatDecimal(w.fee, 1, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+            <td th:text="${w.startDate}"></td>
+            <td th:text="${w.capacity}"></td>
+            <td th:text="${w.active} ? 'Đang mở' : 'Đã đóng'"></td>
+            <td>
+                <a th:href="@{/workshops/edit/{id}(id=${w.id})}">Sửa</a>
+                <form th:action="@{/workshops/delete/{id}(id=${w.id})}" method="post" style="display:inline">
+                    <button class="danger" type="submit" onclick="return confirm('Bạn chắc chắn muốn xóa?')">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(workshops)}"><td colspan="8">Chưa có dữ liệu.</td></tr>
+        </tbody>
+    </table>
+
+    <p>Tổng số workshop: <b th:text="${totalItems}"></b> |
+        Trang <b th:text="${totalPages == 0 ? 0 : currentPage + 1}"></b> / <b th:text="${totalPages}"></b></p>
+    <div class="pager" th:if="${totalPages > 0}">
+        <a th:href="@{/workshops(page=0,sort=${sort},dir=${dir})}">First</a>
+        <a th:href="@{/workshops(page=${currentPage > 0 ? currentPage - 1 : 0},sort=${sort},dir=${dir})}">Previous</a>
+        <strong th:text="${currentPage + 1}"></strong>
+        <a th:href="@{/workshops(page=${currentPage + 1 < totalPages ? currentPage + 1 : currentPage},sort=${sort},dir=${dir})}">Next</a>
+        <a th:href="@{/workshops(page=${totalPages - 1},sort=${sort},dir=${dir})}">Last</a>
+    </div>
+</div>
+</body>
+</html>

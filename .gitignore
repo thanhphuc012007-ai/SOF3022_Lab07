@@ -1,0 +1,10 @@
+target/
+*.log
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+boot_out.txt
+boot_err.txt
